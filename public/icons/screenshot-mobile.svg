@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 1334" width="750" height="1334">
+  <rect width="750" height="1334" fill="#0f172a"/>
+  <!-- Top Mobile Bar -->
+  <rect x="0" y="0" width="750" height="88" fill="#1e293b"/>
+  <circle cx="48" cy="44" r="20" fill="#6366f1"/>
+  <text x="80" y="52" fill="#ffffff" font-family="sans-serif" font-size="24" font-weight="bold">AI Universe</text>
+  
+  <!-- Search bar -->
+  <rect x="30" y="110" width="690" height="60" rx="16" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+  <text x="60" y="146" fill="#94a3b8" font-family="sans-serif" font-size="18">Rechercher une IA, prompt ou cas d'usage...</text>
+  
+  <!-- Mobile Cards -->
+  <rect x="30" y="200" width="690" height="240" rx="20" fill="#1e1b4b" stroke="#4338ca" stroke-width="1.5"/>
+  <text x="60" y="255" fill="#ffffff" font-family="sans-serif" font-size="24" font-weight="bold">Orchestrateur Multi-IA</text>
+  <text x="60" y="295" fill="#94a3b8" font-family="sans-serif" font-size="16">Combinez GPT-4o, Claude et Midjourney en 1 clic</text>
+  
+  <rect x="30" y="470" width="690" height="200" rx="20" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="60" y="525" fill="#ffffff" font-family="sans-serif" font-size="22" font-weight="bold">GPT-4o &amp; Claude 3.7</text>
+  <text x="60" y="565" fill="#94a3b8" font-family="sans-serif" font-size="16">Comparaison de performances en direct</text>
+</svg>

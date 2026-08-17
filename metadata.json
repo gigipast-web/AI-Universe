@@ -1,0 +1,6 @@
+{
+  "name": "AI Universe",
+  "description": "Plateforme universelle d'IA : annuaire, comparateur, recommandations intelligentes et orchestrateur d'agents IA multilingue.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

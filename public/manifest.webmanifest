@@ -1,0 +1,94 @@
+{
+  "id": "ai.universe.platform",
+  "name": "AI Universe - Hub & Orchestrateur Multi-IA",
+  "short_name": "AI Universe",
+  "description": "Plateforme universelle d'IA : annuaire intelligent, comparateur de modèles, orchestrateur de workflows multi-agents et gestion d'abonnements.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#0f172a",
+  "theme_color": "#4f46e5",
+  "categories": ["productivity", "utilities", "business", "developer"],
+  "lang": "fr-FR",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-192-maskable.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Explorer les IA",
+      "short_name": "Explorer",
+      "description": "Consulter le catalogue complet des modèles d'IA",
+      "url": "/?tab=explore",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Orchestrateur Multi-IA",
+      "short_name": "Orchestrateur",
+      "description": "Planifier et chaîner des modèles d'IA",
+      "url": "/?tab=orchestrator",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Comparateur de Modèles",
+      "short_name": "Comparateur",
+      "description": "Comparer jusqu'à 4 modèles d'IA côte à côte",
+      "url": "/?tab=compare",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Mon Espace",
+      "short_name": "Espace",
+      "description": "Mes favoris, projets et budget d'abonnements",
+      "url": "/?tab=space",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/icons/screenshot-desktop.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Tableau de bord AI Universe sur Desktop"
+    },
+    {
+      "src": "/icons/screenshot-mobile.png",
+      "sizes": "750x1334",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "AI Universe sur Mobile"
+    }
+  ]
+}

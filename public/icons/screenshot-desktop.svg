@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <rect width="1280" height="720" fill="#0f172a"/>
+  <!-- Top Navbar -->
+  <rect x="0" y="0" width="1280" height="64" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <circle cx="48" cy="32" r="16" fill="#6366f1"/>
+  <text x="76" y="38" fill="#ffffff" font-family="sans-serif" font-size="18" font-weight="bold">AI Universe</text>
+  
+  <!-- Hero Section -->
+  <rect x="80" y="100" width="1120" height="200" rx="16" fill="#1e1b4b" stroke="#4338ca" stroke-width="2"/>
+  <text x="120" y="160" fill="#ffffff" font-family="sans-serif" font-size="28" font-weight="bold">L'Écosystème Universel des Modèles &amp; Agents d'IA</text>
+  <text x="120" y="200" fill="#94a3b8" font-family="sans-serif" font-size="16">Annuaire intelligent, comparateur multi-modèles et orchestrateur d'agents.</text>
+  
+  <!-- AI Cards Grid -->
+  <rect x="80" y="330" width="350" height="320" rx="16" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="110" y="380" fill="#ffffff" font-family="sans-serif" font-size="20" font-weight="bold">GPT-4o</text>
+  <text x="110" y="410" fill="#64748b" font-family="sans-serif" font-size="14">OpenAI • LLM Multimodal</text>
+  
+  <rect x="465" y="330" width="350" height="320" rx="16" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="495" y="380" fill="#ffffff" font-family="sans-serif" font-size="20" font-weight="bold">Claude 3.7 Sonnet</text>
+  <text x="495" y="410" fill="#64748b" font-family="sans-serif" font-size="14">Anthropic • Raisonnement Hybride</text>
+  
+  <rect x="850" y="330" width="350" height="320" rx="16" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="880" y="380" fill="#ffffff" font-family="sans-serif" font-size="20" font-weight="bold">Flux 1.1 Pro</text>
+  <text x="880" y="410" fill="#64748b" font-family="sans-serif" font-size="14">Black Forest Labs • Image Ultra-HD</text>
+</svg>
