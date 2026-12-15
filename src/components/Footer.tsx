@@ -90,8 +90,18 @@ export const Footer: React.FC<FooterProps> = ({ currentLang, onOpenPwaModal }) =
         <div>
           © 2026 AI Universe Platform. All rights reserved.
         </div>
-        <div className="flex items-center gap-1">
-          Crafted with <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500 mx-0.5" /> for AI Innovators worldwide.
+        <div className="flex items-center gap-4 flex-wrap">
+          <a
+            href="/privacy"
+            target="_blank"
+            rel="noreferrer"
+            className="text-slate-400 hover:text-indigo-400 transition-colors underline"
+          >
+            Politique de Confidentialité
+          </a>
+          <span className="flex items-center gap-1">
+            Crafted with <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500 mx-0.5" /> for AI Innovators worldwide.
+          </span>
         </div>
       </div>
     </footer>

@@ -44,6 +44,21 @@ const serveManifest = (req: express.Request, res: express.Response) => {
 app.get("/manifest.json", serveManifest);
 app.get("/manifest.webmanifest", serveManifest);
 
+const servePrivacyPolicy = (req: express.Request, res: express.Response) => {
+  const privacyPath = path.join(publicDir, "privacy.html");
+  if (fs.existsSync(privacyPath)) {
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    return res.sendFile(privacyPath);
+  }
+  return res.status(404).send("Privacy policy not found");
+};
+
+app.get("/privacy", servePrivacyPolicy);
+app.get("/privacy.html", servePrivacyPolicy);
+app.get("/privacy-policy", servePrivacyPolicy);
+app.get("/politique-confidentialite", servePrivacyPolicy);
+
 app.get("/sw.js", (req, res) => {
   const swPath = path.join(publicDir, "sw.js");
   if (fs.existsSync(swPath)) {
@@ -56,21 +71,182 @@ app.get("/sw.js", (req, res) => {
   return res.status(404).send("// Service worker not found");
 });
 
-// Serve icons with exact binary MIME types (image/png, image/svg+xml)
-app.get("/icons/:iconName", (req, res) => {
-  const { iconName } = req.params;
-  const filePath = path.join(publicDir, "icons", iconName);
+function isValidPngFile(filePath: string): boolean {
+  try {
+    if (!fs.existsSync(filePath)) return false;
+    const fd = fs.openSync(filePath, "r");
+    const buf = Buffer.alloc(8);
+    const bytesRead = fs.readSync(fd, buf, 0, 8, 0);
+    fs.closeSync(fd);
+    return (
+      bytesRead === 8 &&
+      buf[0] === 0x89 &&
+      buf[1] === 0x50 &&
+      buf[2] === 0x4e &&
+      buf[3] === 0x47 &&
+      buf[4] === 0x0d &&
+      buf[5] === 0x0a &&
+      buf[6] === 0x1a &&
+      buf[7] === 0x0a
+    );
+  } catch {
+    return false;
+  }
+}
 
-  if (fs.existsSync(filePath)) {
-    const ext = path.extname(iconName).toLowerCase();
-    if (ext === ".png") {
-      res.setHeader("Content-Type", "image/png");
-    } else if (ext === ".svg") {
-      res.setHeader("Content-Type", "image/svg+xml");
+async function generateIconBuffer(iconName: string): Promise<Buffer | null> {
+  const sharp = (await import("sharp")).default;
+  const isMaskable = iconName.includes("maskable");
+  const isDesktopShot = iconName.includes("screenshot-desktop");
+  const isMobileShot = iconName.includes("screenshot-mobile");
+
+  if (isDesktopShot) {
+    const svgPath = path.join(publicDir, "icons", "screenshot-desktop.svg");
+    if (fs.existsSync(svgPath)) {
+      return sharp(svgPath).resize(1280, 720).png().toBuffer();
     }
+  }
+  if (isMobileShot) {
+    const svgPath = path.join(publicDir, "icons", "screenshot-mobile.svg");
+    if (fs.existsSync(svgPath)) {
+      return sharp(svgPath).resize(750, 1334).png().toBuffer();
+    }
+  }
+
+  const svgPath = path.join(publicDir, "icons", "icon.svg");
+  if (!fs.existsSync(svgPath)) return null;
+
+  let svgSource: Buffer | string = fs.readFileSync(svgPath);
+  if (isMaskable) {
+    // Full-bleed square background for adaptive maskable icons
+    svgSource = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="50%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#312e81"/>
+    </linearGradient>
+    <linearGradient id="accentGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#818cf8"/>
+      <stop offset="50%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#4f46e5"/>
+    </linearGradient>
+    <linearGradient id="glowGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bgGrad2)"/>
+  <circle cx="256" cy="256" r="110" fill="none" stroke="url(#accentGrad2)" stroke-width="6" stroke-dasharray="14 10" stroke-opacity="0.6"/>
+  <circle cx="256" cy="256" r="75" fill="none" stroke="url(#glowGrad2)" stroke-width="3" stroke-opacity="0.4"/>
+  <circle cx="256" cy="146" r="14" fill="#38bdf8" />
+  <circle cx="366" cy="256" r="14" fill="#818cf8" />
+  <circle cx="256" cy="366" r="14" fill="#a855f7" />
+  <circle cx="146" cy="256" r="14" fill="#6366f1" />
+  <path d="M256 180 L278 234 L332 256 L278 278 L256 332 L234 278 L180 256 L234 234 Z" fill="url(#accentGrad2)"/>
+  <circle cx="256" cy="256" r="18" fill="#ffffff"/>
+</svg>`;
+  }
+
+  const size = iconName.includes("512")
+    ? 512
+    : iconName.includes("180")
+      ? 180
+      : iconName.includes("favicon")
+        ? 64
+        : 192;
+
+  return sharp(typeof svgSource === "string" ? Buffer.from(svgSource) : svgSource)
+    .resize(size, size)
+    .png()
+    .toBuffer();
+}
+
+async function ensureValidPngIcons() {
+  const iconsDir = path.join(publicDir, "icons");
+  if (!fs.existsSync(iconsDir)) return;
+
+  const expectedIcons = [
+    "icon-192.png",
+    "icon-192-maskable.png",
+    "icon-512.png",
+    "icon-512-maskable.png",
+    "apple-touch-icon.png",
+    "favicon.png",
+    "screenshot-desktop.png",
+    "screenshot-mobile.png",
+  ];
+
+  for (const name of expectedIcons) {
+    const target = path.join(iconsDir, name);
+    if (!isValidPngFile(target)) {
+      try {
+        const buf = await generateIconBuffer(name);
+        if (buf) {
+          fs.writeFileSync(target, buf);
+          const distTargetDir = path.join(process.cwd(), "dist", "icons");
+          if (fs.existsSync(distTargetDir)) {
+            fs.writeFileSync(path.join(distTargetDir, name), buf);
+          }
+          console.log(`[PWA Icons] Regenerated valid binary PNG: ${name}`);
+        }
+      } catch (err) {
+        console.error(`[PWA Icons] Failed to regenerate ${name}:`, err);
+      }
+    }
+  }
+}
+
+// Serve icons with exact binary MIME types (image/png, image/svg+xml)
+app.get("/icons/:iconName", async (req, res) => {
+  const iconName = path.basename(req.params.iconName);
+  const publicFilePath = path.join(publicDir, "icons", iconName);
+  const distFilePath = path.join(process.cwd(), "dist", "icons", iconName);
+  const filePath = fs.existsSync(publicFilePath)
+    ? publicFilePath
+    : fs.existsSync(distFilePath)
+      ? distFilePath
+      : null;
+
+  const ext = path.extname(iconName).toLowerCase();
+  const forceDownload = req.query.download === "1" || req.query.download === "true";
+
+  if (forceDownload) {
+    res.setHeader("Content-Disposition", `attachment; filename="${iconName}"`);
+  }
+
+  if (ext === ".svg" && filePath && fs.existsSync(filePath)) {
+    res.setHeader("Content-Type", "image/svg+xml");
     res.setHeader("Access-Control-Allow-Origin", "*");
     res.setHeader("Cache-Control", "public, max-age=86400");
     return res.sendFile(filePath);
+  }
+
+  if (ext === ".png") {
+    if (filePath && isValidPngFile(filePath)) {
+      res.setHeader("Content-Type", "image/png");
+      res.setHeader("Access-Control-Allow-Origin", "*");
+      res.setHeader("Cache-Control", "public, max-age=86400");
+      return res.sendFile(filePath);
+    }
+
+    // Generate valid binary PNG on the fly (and repair file on disk) if missing or corrupted
+    try {
+      const pngBuffer = await generateIconBuffer(iconName);
+      if (pngBuffer) {
+        try {
+          fs.writeFileSync(publicFilePath, pngBuffer);
+        } catch {
+          // ignore read-only fs errors
+        }
+        res.setHeader("Content-Type", "image/png");
+        res.setHeader("Access-Control-Allow-Origin", "*");
+        res.setHeader("Cache-Control", "public, max-age=86400");
+        return res.send(pngBuffer);
+      }
+    } catch (err) {
+      console.error("Failed on-the-fly PNG generation:", err);
+    }
   }
 
   return res.status(404).send("Icon not found");
@@ -641,6 +817,7 @@ app.post("/api/stripe/webhook", express.raw({ type: "application/json" }), (req,
 
 // Start Server with Vite Integration
 async function start() {
+  await ensureValidPngIcons();
   if (process.env.NODE_ENV !== "production") {
     const vite = await createViteServer({
       server: { middlewareMode: true },
